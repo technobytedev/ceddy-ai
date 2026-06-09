@@ -2,6 +2,8 @@ export type User = {
     id: number;
     name: string;
     email: string;
+    role?: 'admin' | 'user';
+    status?: 'active' | 'inactive' | 'suspended';
     avatar?: string;
     email_verified_at: string | null;
     two_factor_enabled?: boolean;
@@ -10,8 +12,18 @@ export type User = {
     [key: string]: unknown;
 };
 
+export type DemoContext = {
+    enabled: boolean;
+    role: 'admin' | 'user';
+    context: {
+        role: 'admin' | 'user';
+        roles: Array<'admin' | 'user'>;
+    };
+};
+
 export type Auth = {
     user: User;
+    demo: DemoContext;
 };
 
 /* @chisel-passkeys */

@@ -35,4 +35,13 @@ return [
         ],
     ],
 
+    'openai' => [
+        'key' => env('OPEN_AI_KEY'),
+        'base_url' => env('OPEN_AI_BASE_URL', 'https://api.openai.com/v1'),
+        'model' => env('OPEN_AI_MODEL', 'gpt-4.1-mini'),
+        'timeout' => (int) env('OPEN_AI_TIMEOUT', 30),
+        'max_output_tokens' => (int) env('OPEN_AI_MAX_OUTPUT_TOKENS', 500),
+        'temperature' => (float) env('OPEN_AI_TEMPERATURE', 0.3),
+    ],
+
 ];

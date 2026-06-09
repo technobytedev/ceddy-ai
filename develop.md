@@ -1,110 +1,150 @@
 Ceddy AI
 ceddyai.com
+
 SaaS Development Plan
-Laravel 12 + React (built-in)  |  OpenAI API
+Laravel 13 + React (Inertia) | OpenAI API | LemonSqueezy
+
 Project Overview
-Three-phase delivery plan for a multi-tenant SaaS chatbot platform.
+Ceddy AI is a SaaS chatbot platform where each registered user can create and manage unlimited chatbots tied to specific domains. Each chatbot will eventually generate an embeddable script that can be placed on the user's website.
 
-Phase	Focus	Scope
-Phase 1	Database Development	Schema design, migrations, models, seeders
-Phase 2	Frontend + Backend Integration	All pages, auth, chatbot engine, script delivery
-Phase 3	Subscription & Billing	LemonSqueezy integration, plans, webhooks
+Current Verified Status
+As of June 8, 2026, the project is partially complete.
 
-Technology Stack
-•Backend:  Laravel 12
-•Frontend:  React (Laravel built-in integration)
-•AI Engine:  OpenAI API
-•Billing:  LemonSqueezy
-•Authentication:  Email + OTP verification
+Completed
+- Phase 1 database foundation is implemented and verified.
+- User roles and status fields exist.
+- Chatbots, chatbot FAQs, usage logs, subscription plans, user subscriptions, and billing webhook event tables exist.
+- Seeders and database tests are in place.
 
-User Roles
-Role	Access Level	Capabilities
-Admin	Full access	Manage users, all chatbots, global settings
-User	Self-service	Create & manage own chatbots, copy embed script
+Not Completed
+- The portal foundation is not implemented yet.
+- User and admin dashboards are still starter placeholders.
+- Chatbot creation and management flows are not built yet.
+- OpenAI chatbot runtime and website embed delivery are not built yet.
+- LemonSqueezy checkout and subscription lifecycle handling are not built yet.
+- The planned email OTP registration flow is not implemented yet.
 
-PHASE 1  —  Database Development  
-Core SaaS Functionality
-The central feature is an embeddable AI chatbot. Once a user creates a chatbot, the system automatically generates a JavaScript embed script. The user copies this script and pastes it into their website's index page — the chatbot then appears in the bottom-right corner of every page.
+Phases
 
-How the Embed Works
-•User fills in chatbot details (name, FAQ, company data, tone, etc.)
-•System creates the chatbot and provisions it via the OpenAI API
-•A unique <script> tag is generated and displayed to the user
-•User pastes the script into their site's <head> or before </body>
-•The chatbot widget renders bottom-right on the user's website
+Phase 1 | Database Development | Status: Completed
+Scope
+- Schema design
+- Migrations
+- Models
+- Factories
+- Seeders
+- Database tests
 
-Authentication Pages
-Registration
-•Email input + email OTP verification flow
-•User provides name, email, password
-•OTP sent to email; user enters code to activate account
+Delivered
+- `users` extended with `role`, `status`, and `last_login_at`
+- `chatbots`
+- `chatbot_faqs`
+- `chatbot_usage_logs`
+- `subscription_plans`
+- `user_subscriptions`
+- `billing_webhook_events`
 
-Login
-•Email + password authentication
-•Redirect to role-appropriate dashboard on success
+Phase 2 | Frontend + Backend Integration | Status: In Progress
+Goal
+Build the actual SaaS experience on top of the completed database layer.
 
-Admin Portal
-Full-access portal for managing the entire platform.
+Phase 2A | Portal Foundation | Status: Not Started
+Tasks
+- Add role-based login redirects
+- Add role middleware for admin-only routes
+- Add `/dashboard` for users
+- Add `/admin/dashboard` for admins
+- Add `/chatbots` for users
+- Add `/admin/users` for admins
+- Add `/admin/chatbots` for admins
+- Replace placeholder dashboard UI with real dashboard pages
+- Add role-aware sidebar navigation
+- Keep settings/account pages shared where appropriate
 
-Dashboard
-•Platform-wide statistics (total users, chatbots, usage metrics)
+Phase 2B | User Chatbot Management | Status: Not Started
+Tasks
+- Build `My Chatbots` listing page
+- Build create chatbot flow
+- Build edit chatbot flow
+- Build FAQ management UI
+- Build chatbot settings UI
+- Add enable/disable chatbot actions
+- Show generated embed script after chatbot creation
+- Add ownership-based access protection for user chatbot actions
 
-Users
-•List, search, and view all registered users
-•Activate, deactivate, or delete accounts
+Phase 2C | Admin Portal Management | Status: Not Started
+Tasks
+- Build admin users list
+- Build admin chatbots list
+- Add user activate/deactivate actions
+- Add chatbot enable/disable actions
+- Add optional admin create/edit chatbot flow on behalf of users
 
-Chatbots
-•View all chatbots across every company / user account
-•Create a new chatbot on behalf of any user
-•Edit chatbot settings (FAQ, company data, tone, etc.)
-•Enable or disable any chatbot globally
+Phase 2D | Chat Runtime + Embed Delivery | Status: Not Started
+Tasks
+- Install and configure OpenAI integration
+- Build prompt/context assembly from chatbot fields, FAQ data, and company context
+- Build public chat endpoint for embedded widget requests
+- Enforce one-domain-per-chatbot validation
+- Log usage from real chat activity
+- Generate embeddable script tag per chatbot
+- Build script delivery endpoint
+- Build website widget UI that renders bottom-right on customer sites
+- Add basic abuse protection and rate limiting
 
-Account
-•Change administrator password
+Phase 2E | Authentication Gaps | Status: Not Started
+Tasks
+- Decide whether to keep standard email verification or replace it with email OTP verification
+- If OTP is required, build OTP issue, delivery, validation, and activation flow
+- Finalize role-aware post-login redirects
+- Verify production-ready mail configuration
 
-User Portal
-Self-service portal for registered users to create and manage their own chatbots.
+Phase 3 | Subscription + Billing | Status: Not Started
+Goal
+Monetize the platform with LemonSqueezy and enforce account-level subscription state.
 
-Dashboard
-•Overview of the user's own chatbots and usage statistics
+Tasks
+- Connect LemonSqueezy checkout flow
+- Store hosted checkout references and customer references
+- Build webhook endpoint and signature verification
+- Sync subscription lifecycle events into `user_subscriptions`
+- Build upgrade, downgrade, and cancellation flows
+- Build billing/account page for the user portal
+- Add billing history and invoice links if supported
+- Enforce plan rules and usage limits in application logic
 
-My Chatbots
-•Create a new chatbot
-•Provide chatbot details:
-◦FAQ entries
-◦Company information and context
-◦Preferred tone / persona
-•After creation, view and copy the generated embed script
-•Edit existing chatbot settings
-•Enable or disable chatbots
+Fully Functional SaaS Checklist
 
-Account
-•Change password
+Core Product
+- User can register and log in
+- User lands on the correct dashboard
+- User can create a chatbot
+- User can edit chatbot content and settings
+- User can copy an embed script
+- Embedded chatbot can talk on the user's website
+- Chat requests use the correct chatbot context
 
-PHASE 2  —  Frontend Development & Backend Integration  
-Development Scope
-Build and connect all pages defined in Phase 1. This phase bridges the database layer with the user-facing interface.
+Admin Operations
+- Admin can view platform metrics
+- Admin can manage users
+- Admin can view and manage all chatbots
 
-Frontend Build
-•Implement all Admin and User portal pages using React
-•Responsive design for desktop and mobile
-•Consistent UI component library and design system
+Billing
+- User can subscribe through LemonSqueezy
+- Subscription state updates automatically through webhooks
+- Billing status affects allowed app behavior
 
-Backend Integration
-•Wire all React pages to Laravel API endpoints
-•Integrate OpenAI API for chatbot inference and context handling
-•Implement embed script generation and delivery
-•Session management, role-based access control (RBAC)
-•OTP email flow integration
+Security + Reliability
+- Role-based access control is enforced
+- User ownership is enforced on chatbot resources
+- Domain restrictions are enforced on embedded usage
+- Usage is logged accurately
+- Key product flows are covered by feature tests
 
-PHASE 3  —  Subscription & Billing  
-LemonSqueezy Integration
-Monetise the platform with a subscription layer powered by LemonSqueezy.
-
-Subscription Features
-•Define subscription plans (e.g., Free, Starter, Pro)
-•Enforce plan-based limits on chatbot count and usage
-•Checkout flow via LemonSqueezy hosted pages
-•Webhook handling for subscription lifecycle events
-•Upgrade, downgrade, and cancellation flows
-•Billing history and invoice access in User Account page
+Recommended Implementation Order
+1. Phase 2A Portal Foundation
+2. Phase 2B User Chatbot Management
+3. Phase 2D Chat Runtime + Embed Delivery
+4. Phase 2C Admin Portal Management
+5. Phase 3 Subscription + Billing
+6. Final hardening, QA, and deployment readiness

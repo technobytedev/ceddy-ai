@@ -1,7 +1,13 @@
-import { Link } from '@inertiajs/react';
-import { BookOpen, FolderGit2, LayoutGrid } from 'lucide-react';
+import { Link, usePage } from '@inertiajs/react';
+import {
+    CreditCard,
+    LayoutGrid,
+    MessageSquareText,
+    Settings2,
+    Shield,
+    Users,
+} from 'lucide-react';
 import AppLogo from '@/components/app-logo';
-import { NavFooter } from '@/components/nav-footer';
 import { NavMain } from '@/components/nav-main';
 import { NavUser } from '@/components/nav-user';
 import {
@@ -13,38 +19,90 @@ import {
     SidebarMenuButton,
     SidebarMenuItem,
 } from '@/components/ui/sidebar';
-import { dashboard } from '@/routes';
-import type { NavItem } from '@/types';
-
-const mainNavItems: NavItem[] = [
-    {
-        title: 'Dashboard',
-        href: dashboard(),
-        icon: LayoutGrid,
-    },
-];
-
-const footerNavItems: NavItem[] = [
-    {
-        title: 'Repository',
-        href: 'https://github.com/laravel/react-starter-kit',
-        icon: FolderGit2,
-    },
-    {
-        title: 'Documentation',
-        href: 'https://laravel.com/docs/starter-kits#react',
-        icon: BookOpen,
-    },
-];
+import { billing, dashboard, usage } from '@/routes';
+import { billing as adminBilling, dashboard as adminDashboard, settings as adminSettings } from '@/routes/admin';
+import { index as adminChatbotsIndex } from '@/routes/admin/chatbots';
+import { index as adminUsersIndex } from '@/routes/admin/users';
+import { index as chatbotsIndex } from '@/routes/chatbots';
+import { edit as editProfile } from '@/routes/profile';
+import type { Auth, NavItem } from '@/types';
 
 export function AppSidebar() {
+    const { auth } = usePage<{ auth: Auth }>().props;
+    const isAdminView = auth.demo.enabled
+        ? auth.demo.role === 'admin'
+        : auth.user?.role === 'admin';
+    const previewOptions = auth.demo.enabled
+        ? { query: { demo: 1, demo_role: auth.demo.role } }
+        : undefined;
+
+    const mainNavItems: NavItem[] = isAdminView
+        ? [
+              {
+                  title: 'Admin Dashboard',
+                  href: adminDashboard(previewOptions),
+                  icon: Shield,
+              },
+              {
+                  title: 'Users',
+                  href: adminUsersIndex(previewOptions),
+                  icon: Users,
+              },
+              {
+                  title: 'Chatbots',
+                  href: adminChatbotsIndex(previewOptions),
+                  icon: MessageSquareText,
+              },
+              {
+                  title: 'Billing',
+                  href: adminBilling(previewOptions),
+                  icon: CreditCard,
+              },
+              {
+                  title: 'Settings',
+                  href: adminSettings(previewOptions),
+                  icon: Settings2,
+              },
+          ]
+        : [
+              {
+                  title: 'Dashboard',
+                  href: dashboard(previewOptions),
+                  icon: LayoutGrid,
+              },
+              {
+                  title: 'My Chatbots',
+                  href: chatbotsIndex(previewOptions),
+                  icon: MessageSquareText,
+              },
+              {
+                  title: 'Usage',
+                  href: usage(previewOptions),
+                  icon: LayoutGrid,
+              },
+              {
+                  title: 'Billing',
+                  href: billing(previewOptions),
+                  icon: CreditCard,
+              },
+              {
+                  title: 'Settings',
+                  href: editProfile(),
+                  icon: Settings2,
+              },
+          ];
+
+    const homeHref = isAdminView
+        ? adminDashboard(previewOptions)
+        : dashboard(previewOptions);
+
     return (
         <Sidebar collapsible="icon" variant="inset">
             <SidebarHeader>
                 <SidebarMenu>
                     <SidebarMenuItem>
                         <SidebarMenuButton size="lg" asChild>
-                            <Link href={dashboard()} prefetch>
+                            <Link href={homeHref} prefetch>
                                 <AppLogo />
                             </Link>
                         </SidebarMenuButton>
@@ -57,7 +115,6 @@ export function AppSidebar() {
             </SidebarContent>
 
             <SidebarFooter>
-                <NavFooter items={footerNavItems} className="mt-auto" />
                 <NavUser />
             </SidebarFooter>
         </Sidebar>
